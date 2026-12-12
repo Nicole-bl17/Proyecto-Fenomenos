@@ -88,7 +88,7 @@ $$-k_c \frac{\partial T}{\partial z}\Big|_{z=L} = h_{in}(T_L - T_{int}) = q_{int
 | Resistencia estomática / aerodinámica | $r_s,\ r_{av}$ | 100 / 50 | s/m | Valores de referencia |
 
 ## Método numérico
-La EDP es parabólica y lineal dentro de cada capa, y la no linealidad está solo en la CB1 (términos $T_s^4$ y $e_s(T_s)$). Por eso se usó el **método de diferencias finitas explícito FTCS**, visto en el Módulo 4 del MOOC. La no linealidad de la superficie se resuelve con una **iteración de punto fijo** (Módulo 3, clase 4).
+La EDP es parabólica y lineal dentro de cada capa, y la no linealidad está solo en la CB1 (términos $T_s^4$ y $e_s(T_s)$ ). Por eso se usó el método de diferencias finitas explícito FTCS, visto en el Módulo 4 del MOOC (Huerta Pérez, s. f.). La no linealidad de la superficie se resuelve con una iteración de punto fijo (Módulo 3, clase 4) (Huerta Pérez, s. f.).
  
 ### Discretización
 El dominio se divide en $n_z$ nodos equiespaciados, con $\Delta z = L/(n_z - 1)$. Para que la interfaz quede exactamente en un nodo ($i_s = L_s/\Delta z$), se usa $n_z - 1$ múltiplo de 5.
@@ -171,7 +171,53 @@ Todos los parámetros físicos están definidos al inicio del notebook. Los más
 
 
 ## Resultados
+## Resultados
 
+### Caso base (FVC = 0,5; $T_a$ = 22 °C)
+* La temperatura superficial oscila entre **16,75 °C** (al amanecer) y **23,83 °C**, unas 7 horas después del amanecer.
+* La cara interior de la losa se mantiene casi constante, entre **20,59 y 20,91 °C**. La oscilación de la superficie (~7 °C) llega al interior reducida a ~0,3 °C, y su máximo ocurre varias horas después, ya de noche. Esto muestra la inercia térmica del techo.
+* El flujo hacia el interior va entre **-3,25 y -0,73 W/m²**, y la energía diaria es **$E_{int}$ = -172,3 kJ/m²**. En este escenario el techo **saca** calor del edificio todo el día. La razón es que se usó la temperatura media del aire (22 °C) y la superficie se enfría con fuerza por evapotranspiración y radiación de onda larga, por lo que pasa la mayor parte del día bajo la temperatura interior.
+
+<p align="center">
+  <img src="./Resultados/fig1_temperaturas.png" alt="Temperaturas" width="420"/>
+  <img src="./Resultados/fig3_flujo_interior.png" alt="Flujo interior" width="420"/>
+</p>
+
+En el perfil de temperatura se nota el cambio de pendiente en la interfaz. Como $k_c/k_s \approx 5{,}6$, el gradiente en el hormigón es unas 5,6 veces menor que en el sustrato, tal como exige la continuidad de flujo.
+
+<p align="center">
+  <img src="./Resultados/fig2_perfil.png" alt="Perfil de temperatura" width="420"/>
+</p>
+
+### Efecto de la cobertura vegetal
+Se repitió el caso base variando FVC entre 0 y 0,75:
+
+| FVC | $T_{s,max}$ [°C] | $E_{int}$ [kJ/m²/día] |
+|---|---|---|
+| 0,00 | 29,88 | 113,7 |
+| 0,25 | 26,98 | -24,6 |
+| 0,50 | 23,83 | -172,3 |
+| 0,75 | 20,41 | -330,6 |
+
+Pasar de FVC = 0 a FVC = 0,5 baja la temperatura superficial máxima en unos 6 °C. Además, el techo pasa de entregarle calor al edificio (+113,7 kJ/m² al día) a sacarle calor (-172,3 kJ/m² al día). Cada aumento de 0,25 en la cobertura vegetal reduce la carga térmica diaria en unos 140 a 160 kJ/m².
+
+<p align="center">
+  <img src="./Resultados/fig6_cobertura_vegetal.png" alt="Efecto de la cobertura vegetal" width="700"/>
+</p>
 ## Limitaciones
 
 * $T_a$ se considera constante e igual a la temperatura media de enero, por lo que no se representa el ciclo diario de la temperatura del aire. En un día más caluroso, el flujo hacia el interior sería mayor que el obtenido en el caso base.
+
+## Referencias bibliográficas
+1. Aguareles, M., Calvo-Schwarzwalder, M., Font, F., & Myers, T. G. (2023). A mathematical model for the energy stored in green roofs. *Applied Mathematical Modelling*, 115, 513-540.
+2. Cook, L. M., & Larsen, T. A. (2020). Towards a performance-based approach for multifunctional green roofs: An interdisciplinary review. *Building and Environment*, 188, 107489.
+3. Djedjig, R., Ouldboukhitine, S. E., Belarbi, R., & Bozonnet, E. (2012). Development and validation of a coupled heat and mass transfer model for green roofs. *International Communications in Heat and Mass Transfer*, 39, 752-761.
+4. Huang, J., Kong, F., Yin, H., Middel, A., Liu, H., & Meadows, M. E. (2023). Green roof effects on urban building surface processes and energy budgets. *Energy Conversion and Management*, 287, 117100.
+5. INE. (2018). Síntesis de resultados Censo 2017.
+6. MINVU. (2020). Lanzamiento NCh 3626:2020 Techos Verdes - Terminología, clasificación y requisitos.
+7. MINVU. (2025). Plan de Adaptación al Cambio Climático para Ciudades (actualización).
+8. Montaner-Fernández, D., et al. (2020). [completar referencia según el informe]
+9. Sarricolea, P., et al. (2022). [completar referencia según el informe]
+10. Tian, Y., Bai, X., Qi, B., & Sun, L. (2017). Study on heat fluxes of green roofs based on an improved heat and mass transfer model. *Energy and Buildings*, 152, 175-184.
+11. Dirección Meteorológica de Chile. Normales climatológicas 1991-2020, estación Quinta Normal.
+12. Huerta Pérez, F. (s. f.). Transferencia de momentum, calor y masa computacional [Curso en línea]. Coursera. https://www.coursera.org/learn/transferencia-de-momentum-calor-y-masa-computacional
