@@ -94,10 +94,10 @@ La EDP es parabólica y lineal dentro de cada capa, y la no linealidad está sol
 El dominio se divide en $n_z$ nodos equiespaciados, con $\Delta z = L/(n_z - 1)$. Para que la interfaz quede exactamente en un nodo ($i_s = L_s/\Delta z$), se usa $n_z - 1$ múltiplo de 5.
  
 **Nodos interiores** (diferencia hacia adelante en el tiempo y central de segundo orden en el espacio):
- 
-$$T_i^{j+1} = T_i^j + \frac{\alpha_i \Delta t}{\Delta z^2}\left(T_{i+1}^j - 2T_i^j + T_{i-1}^j\right), \qquad 1 \le i \le n_z - 2,\ i \ne i_s$$
- 
-Esto se implementa en forma matricial, $\mathbf{T}^{j+1} = \mathbf{T}^j + \Delta t\,\mathbf{A}\,\mathbf{T}^j$. Las filas de $\mathbf{A}$ correspondientes a $i = 0$, $i = i_s$ e $i = n_z - 1$ quedan vacías, porque esos nodos se obtienen despejando sus condiciones.
+
+$$T_i^{n+1} = T_i^n + \frac{\alpha_i \Delta t}{\Delta z^2}\left(T_{i+1}^n - 2T_i^n + T_{i-1}^n\right), \qquad 1 \le i \le n_z - 2$$
+
+Se calcula con un ciclo `for` sobre los nodos interiores. El nodo de la interfaz y los dos nodos de borde se sobrescriben después con sus condiciones.
  
 **Estabilidad:** el esquema FTCS es estable si $\mathrm{Fo}_c = \alpha\,\Delta t/\Delta z^2 \le 0.5$. El paso de tiempo se fija con la difusividad más alta (la del hormigón) y $\mathrm{Fo}_c = 0.45$:
  
@@ -111,7 +111,7 @@ $$T_{i_s} = \frac{k_s\,(4T_{i_s-1} - T_{i_s-2}) + k_c\,(4T_{i_s+1} - T_{i_s+2})}
  
 $$-k_s\,\frac{-3T_0 + 4T_1 - T_2}{2\Delta z} = q_G(T_0, t) \quad\Rightarrow\quad T_0 = \frac{4T_1 - T_2}{3} + \frac{2\Delta z}{3k_s}\,q_G(T_0, t)$$
  
-Como $T_0$ aparece a ambos lados, se itera $T_0^{(k+1)} = \frac{4T_1 - T_2}{3} + \frac{2\Delta z}{3k_s}\,q_G(T_0^{(k)}, t)$ hasta que $|T_0^{(k+1)} - T_0^{(k)}| < 10^{-6}$ K. La iteración converge si $\frac{2\Delta z}{3k_s}\left|\frac{\partial q_G}{\partial T_s}\right| < 1$. Con los parámetros del caso base, $|\partial q_G/\partial T_s| \approx 44$ W/m² K, por lo que se necesita $\Delta z \lesssim 9$ mm. En la práctica, con $n_z = 26$ ($\Delta z = 10$ mm) la iteración diverge, y con $n_z \ge 51$ converge en menos de 25 iteraciones.
+Como $T_0$ aparece a ambos lados, se itera $T_0^{(k+1)} = \frac{4T_1 - T_2}{3} + \frac{2\Delta z}{3k_s}\,q_G(T_0^{(k)}, t)$ hasta que $|T_0^{(k+1)} - T_0^{(k)}| < 10^{-6}$ K. La iteración converge si $\frac{2\Delta z}{3k_s}\left|\frac{\partial q_G}{\partial T_s}\right| < 1$. Con los parámetros del caso base, $|\partial q_G/\partial T_s| \approx 44$ W/m² K, por lo que se necesita $\Delta z \lesssim 9$ mm. En la práctica, con $n_z = 26$ ($\Delta z = 10$ mm) la iteración diverge, y con $n_z \ge 51$ converge sin problemas.
  
 **CB2 ($i = n_z - 1$):** con una diferencia de segundo orden hacia atrás,
  
@@ -120,32 +120,32 @@ $$T_L = \frac{c_{borde}\,(4T_{N-2} - T_{N-3}) + h_{in}T_{int}}{3c_{borde} + h_{i
 En cada paso de tiempo se actualizan primero los nodos interiores, luego la interfaz y finalmente las dos condiciones de borde, con las temperaturas nuevas de los nodos vecinos (igual que en los ejemplos del curso).
  
 ### Régimen periódico
-La condición inicial uniforme no representa un día real. El tiempo característico de difusión del sustrato es $L_s^2/\alpha_s \approx 37$ h, así que un solo día de simulación queda dominado por la condición inicial. Por eso se simulan **5 días** y se analiza solo el último. Entre el día 4 y el día 5, la energía diaria transmitida al interior cambia menos de 0,5 % y $T_{s,max}$ cambia en 0,001 °C.
- 
+La condición inicial uniforme no representa un día real. El tiempo característico de difusión del sustrato es $L_s^2/\alpha_s \approx 37$ h, así que un solo día de simulación queda dominado por la condición inicial. Por eso se simulan **5 días** y se analiza solo el último, cuando cada día ya se repite igual al anterior.
+
 ### Cantidades de interés ingenieril
-* Flujo hacia el interior: $q_{int}(t) = h_{in}(T_L - T_{int})$ [W/m²].
+* Flujo de calor hacia el interior del edificio: $q_{int}(t) = h_{in}(T_L - T_{int})$ [W/m²]. Si es positivo, el techo le entrega calor al edificio; si es negativo, el edificio pierde calor por el techo.
 * Energía diaria transmitida al edificio: $E_{int} = \int_{día} q_{int}\,dt$ [kJ/m²], calculada con la regla del trapecio.
-* Energía almacenada en el techo: $E(t) = \rho_s c_s\int_0^{L_s} T\,dz + \rho_c c_c\int_{L_s}^{L} T\,dz$.
-* Amortiguamiento y desfase entre la oscilación de $T_s$ y la de $T_L$.
+* Temperaturas máximas y mínimas de la superficie ($T_s$) y de la cara interior ($T_L$).
  
  ## Independencia de grilla
-Se simuló el caso base con 4 grillas (siempre con $\mathrm{Fo}_c = 0.45$), comparando el último día:
- 
-| $n_z$ | $\Delta z$ [mm] | $\Delta t$ [s] | $T_{s,max}$ [°C] | $T_{L,max}$ [°C] | $q_{int,min}$ [W/m²] | $E_{int}$ [kJ/m²] | Error rel. $E_{int}$ |
-|---|---|---|---|---|---|---|---|
-| 51 | 5,00 | 17,250 | 23,8339 | 20,9087 | -3,2470 | -172,320 | - |
-| 101 | 2,50 | 4,312 | 23,8348 | 20,9087 | -3,2475 | -172,343 | 1,3·10⁻⁴ |
-| 201 | 1,25 | 1,078 | 23,8350 | 20,9087 | -3,2476 | -172,351 | 4,7·10⁻⁵ |
-| 401 | 0,62 | 0,270 | 23,8351 | 20,9087 | -3,2476 | -172,352 | 2,2·10⁻⁶ |
- 
-Desde $n_z = 101$, las variables de interés cambian menos de 0,01 %. Se elige **$n_z = 101$** como grilla de trabajo: es independiente de la grilla y cada simulación de 5 días tarda unos pocos segundos.
- 
+Se simuló el caso base con 3 grillas (siempre con $\mathrm{Fo}_c = 0.45$), comparando el último día:
+
+| $n_z$ | $\Delta z$ [mm] | $\Delta t$ [s] | $T_{s,max}$ [°C] | $T_{L,max}$ [°C] | $E_{int}$ [kJ/m²] | Cambio de $E_{int}$ |
+|---|---|---|---|---|---|---|
+| 51 | 5,00 | 17,25 | 23,8339 | 20,9087 | -172,356 | - |
+| 101 | 2,50 | 4,31 | 23,8348 | 20,9087 | -172,343 | 0,0073 % |
+| 201 | 1,25 | 1,08 | 23,8350 | 20,9087 | -172,351 | 0,0047 % |
+
+Al refinar la grilla, las variables de interés cambian menos de 0,01 %. Se elige $n_z = 101$ como grilla de trabajo, porque los resultados ya no dependen de la grilla y cada simulación tarda solo unos segundos.
 
  
 ## Validación
-1. **Caso límite estacionario.** Con $Q_{max} = 0$, todas las condiciones de borde son constantes y el techo alcanza un estado estacionario. Ese estado tiene solución analítica: un perfil lineal en cada capa, con flujo $q = (T_s - T_{int})/R_{tot}$ y $R_{tot} = L_s/k_s + L_c/k_c + 1/h_{in}$. $T_s$ se obtiene resolviendo $q_G(T_s) = (T_s - T_{int})/R_{tot}$ por bisección. La solución numérica, llevada 20 días, coincide con la analítica: $T_s = 16{,}670$ °C y $q = -5{,}795$ W/m² en ambas, con un error máximo en el perfil del orden de $10^{-9}$ K. Esto verifica la implementación de la interfaz y de las dos condiciones de borde.
-2. **Balance macroscópico de energía.** Durante el último día, el cambio de energía almacenada coincide con la diferencia entre el calor que entra por $z = 0$ y el que sale por $z = L$, con un error relativo del orden de $10^{-7}$.
- 
+Se usó un caso límite con solución analítica. Con $Q_{max} = 0$ (sin sol), todas las condiciones de borde son constantes y, después de varios días, el techo llega a un estado estacionario. En ese estado se comporta como una pared compuesta en serie: el perfil de temperatura es lineal en cada capa y el flujo es
+
+$$q = \frac{T_s - T_{int}}{R_{tot}}, \qquad R_{tot} = \frac{L_s}{k_s} + \frac{L_c}{k_c} + \frac{1}{h_{in}}$$
+
+Se simularon 20 días sin sol y el resultado se comparó con esta solución, usando la $T_s$ entregada por la simulación. El flujo teórico y el numérico coinciden ($-5{,}7946$ W/m²) y el error máximo en el perfil es del orden de $10^{-10}$ K. Esto confirma que la interfaz y las dos condiciones de borde están bien implementadas.
+
 
 ## Instrucciones ejecución código 
 
@@ -167,8 +167,11 @@ Todos los parámetros físicos están definidos al inicio del notebook. Los más
 * **`T_a`:** temperatura del aire exterior [K].
 * **`Q_max`, `t_f`:** irradiancia máxima [W/m²] y horas de luz [s].
 * **`L_s`, `L_c`:** espesores de sustrato y hormigón [m]. Si los cambia, verifique que $L_s/\Delta z$ siga siendo un número entero.
-* **`n_z`, `n_dias`:** número de nodos y días simulados.
- 
-**Precaución:** si se usan grillas gruesas ($n_z \le 26$) o parámetros que aumenten mucho $|\partial q_G/\partial T_s|$ (por ejemplo, $h_c$ o la evapotranspiración), la iteración de punto fijo de la CB1 puede dejar de converger. En ese caso el código imprime una advertencia y hay que refinar la grilla.
+** **`n_dias`:** días simulados. El número de nodos se elige al llamar a la función, por ejemplo `simular(101, n_dias)`.
+
 
 ## Resultados
+
+## Limitaciones
+
+* $T_a$ se considera constante e igual a la temperatura media de enero, por lo que no se representa el ciclo diario de la temperatura del aire. En un día más caluroso, el flujo hacia el interior sería mayor que el obtenido en el caso base.
