@@ -9,7 +9,7 @@
 ---
 
 ### Detalles de la Entrega
-* **Integrantes:** Nicole Bardi, Yosthimay Brito, Martina Pacheco.
+* **Integrantes:** Nicole Bardi, Yothsimay Brito, Martina Pacheco.
 * **Ayudante:**  Clemente de Geyter
 * **Profesor:** Felipe Huerta 
 * **Fecha:** 13 de diciembre de 2026
@@ -37,6 +37,7 @@ Transporte de energía unidireccional en $z$; se desprecian los gradientes later
 Humedad del sustrato constante, por lo que $k_i$, $\rho_i$ y $c_i$ son constantes y cada capa es homogénea e isotrópica.
 Contacto térmico perfecto entre sustrato y hormigón (continuidad de temperatura y de flujo). Las capas delgadas (aislante, drenaje e impermeabilizante) se desprecian.
 Aire exterior como sumidero infinito con $T_a$ constante y velocidad del viento constante.
+Cielo despejado (condición típica del verano en Santiago).
 Temperatura interior $T_{int}$ constante.
 La vegetación no tiene masa térmica: solo intercepta una fracción FVC de la radiación solar. Se desprecian la conducción por los tallos y la energía de fotosíntesis y respiración.
 No hay precipitación ni escorrentía durante el período simulado.
@@ -49,17 +50,15 @@ $$\rho_i c_i \frac{\partial T}{\partial t} = \frac{\partial}{\partial z}\left(k_
 **Condición inicial:** $T(z, 0) = T_0$
  
 **CB1, balance de energía en la superficie ($z = 0$):**
- 
-$$-k_s \frac{\partial T}{\partial z}\Big|_{z=0} = q_G(T_s,t) = (1-FVC)(1-A_s)\,Q_{sol}(t) + (0.63 + 0.04\sqrt{e_a})\,\sigma T_a^4 - \varepsilon_s\sigma T_s^4 - h_c (T_s - T_a) - \frac{\rho_a C_p}{\gamma (r_s + r_{av})}\left(e_s(T_s) - e_a\right)$$
- 
-donde la radiación solar es periódica, con $t = 0$ en el amanecer:
- 
-$$Q_{sol}(t) = \begin{cases} Q_{max}\sin\left(\dfrac{\pi t_d}{t_f}\right), & 0 \le t_d \le t_f \\ 0, & t_f < t_d < 24\ \text{h} \end{cases} \qquad t_d = t \bmod 24\ \text{h}$$
- 
-y la presión de vapor de saturación se calcula con la ecuación de Tetens:
- 
-$$e_s(T) = 0.61078\,\exp\left(\frac{17.27\,(T - 273.15)}{(T - 273.15) + 237.3}\right) \quad [\text{kPa}]$$
- 
+
+$$-k_s \frac{\partial T}{\partial z}\Big|_{z=0} = q_G = (1-FVC)(1-A_s)\,Q_{sol}(t) + \varepsilon_s\,\varepsilon_{atm}\,\sigma T_a^4 - \varepsilon_s\sigma T_s^4 - h_c (T_s - T_a) - \frac{\rho_a C_p}{\gamma (r_s + r_{av})}\left(e_s(T_s) - e_a\right)$$
+
+con:
+* Radiación solar periódica, con $t = 0$ al amanecer (Aguareles et al., 2023): $Q_{sol} = Q_{max}\sin(\pi t_d/t_f)$ si $0 \le t_d \le t_f$ y $Q_{sol} = 0$ de noche, donde $t_d = t \bmod 24$ h.
+* Emisividad atmosférica de cielo despejado (FAO-56, ec. 39): $\varepsilon_{atm} = 1 - (0.34 - 0.14\sqrt{e_a})$, con $e_a$ en kPa. La superficie absorbe una fracción $\varepsilon_s$ de esa radiación (ley de Kirchhoff).
+* Presión de vapor de saturación, ecuación de Tetens (FAO-56, ec. 11): $e_s(T) = 0.61078\,\exp\left(\frac{17.27\,T_c}{T_c + 237.3}\right)$ kPa, con $T_c$ en °C.
+* Presión de vapor del aire (FAO-56, ec. 19): $e_a = HR \cdot e_s(T_a)$.
+
 **Condición de interfaz ($z = L_s$):** continuidad de temperatura y de flujo de calor
  
 $$T(L_s^-) = T(L_s^+), \qquad -k_s \frac{\partial T}{\partial z}\Big|_{L_s^-} = -k_c \frac{\partial T}{\partial z}\Big|_{L_s^+}$$
@@ -69,23 +68,25 @@ $$T(L_s^-) = T(L_s^+), \qquad -k_s \frac{\partial T}{\partial z}\Big|_{L_s^-} = 
 $$-k_c \frac{\partial T}{\partial z}\Big|_{z=L} = h_{in}(T_L - T_{int}) = q_{int}$$
 
 ## Parametros Utilizados
-| Parámetro | Símbolo | Valor | Unidad | Fuente |
-|---|---|---|---|---|
-| Espesor del sustrato | $L_s$ | 0,15 | m | Rango de la literatura |
-| Espesor del hormigón | $L_c$ | 0,10 | m | Rango de la literatura |
-| Densidad / calor específico / conductividad del sustrato | $\rho_s,\ c_s,\ k_s$ | 1210 / 1307 / 0,27 | kg/m³, J/kg K, W/m K | Aguareles et al. (2023) |
-| Densidad / calor específico / conductividad del hormigón | $\rho_c,\ c_c,\ k_c$ | 2300 / 1000 / 1,50 | kg/m³, J/kg K, W/m K | Aguareles et al. (2023) |
-| Temperatura del aire exterior | $T_a$ | 22,0 | °C | DMC, Quinta Normal, media de enero (1991-2020) |
-| Temperatura interior | $T_{int}$ | 21,0 | °C | Valor representativo |
-| Temperatura inicial | $T_0$ | 22,0 | °C | Igual a $T_a$ |
-| Coef. convectivo exterior / interior | $h_c,\ h_{in}$ | 15 / 8 | W/m² K | Valores de referencia |
-| Irradiancia solar máxima | $Q_{max}$ | 800 | W/m² | Aguareles et al. (2023) |
-| Horas de luz | $t_f$ | 14 | h | Enero en Santiago |
-| Albedo del sustrato | $A_s$ | 0,26 | - | Aguareles et al. (2023) |
-| Fracción de cobertura vegetal | FVC | 0,50 | - | Aguareles et al. (2023) |
-| Emisividad del sustrato | $\varepsilon_s$ | 0,92 | - | Valor de referencia |
-| Presión de vapor del aire | $e_a$ | 1,8 | kPa | [completar fuente] |
-| Resistencia estomática / aerodinámica | $r_s,\ r_{av}$ | 100 / 50 | s/m | Valores de referencia |
+| Parámetro | Símbolo | Valor | Fuente |
+|---|---|---|---|
+| Espesores de sustrato / hormigón | $L_s,\ L_c$ | 0,15 / 0,10 m | Rango de la literatura |
+| Propiedades del sustrato | $\rho_s,\ c_s,\ k_s$ | 1210 kg/m³, 1307 J/kg K, 0,27 W/m K | Aguareles et al. (2023) |
+| Propiedades del hormigón | $\rho_c,\ c_c,\ k_c$ | 2300 kg/m³, 1000 J/kg K, 1,50 W/m K | Aguareles et al. (2023) |
+| Irradiancia máxima / horas de luz | $Q_{max},\ t_f$ | 800 W/m², 14 h | Aguareles et al. (2023) |
+| Albedo / cobertura vegetal | $A_s$, FVC | 0,26 / 0,50 | Aguareles et al. (2023) |
+| Temperatura del aire | $T_a$ | 22,0 °C | DMC, Quinta Normal, media de enero 1991-2020 |
+| Humedad relativa | $HR$ | 52 % → $e_a$ = 1,37 kPa | climate-data.org, enero 1991-2021; FAO-56 |
+| Temperatura interior | $T_{int}$ | 24 °C | Rango de confort de verano 23-26 °C (MINSAL, citado en U. de Chile, 2024) |
+| Velocidad del viento | $u$ | 4 m/s | Valor convencional de NCh853:2014 (anexo A) |
+| Coef. convectivo exterior | $h_c = 2.8 + 3.0\,u$ | 14,8 W/m² K | Watmuff et al. (1977) |
+| Coef. superficial interior | $h_{in} = 1/R_{si}$ | 7,7 W/m² K | NCh853:2014, tabla 1 ($R_{si}$ = 0,13 m² K/W) |
+| Emisividad del sustrato | $\varepsilon_s$ | 0,90 | NCh853:2014 (superficies no metálicas) |
+| Presión atmosférica (527 m) | $P$ | 95,2 kPa | FAO-56, ec. 7 |
+| Constante psicrométrica | $\gamma = 0.665\times10^{-3}P$ | 0,0633 kPa/K | FAO-56, ec. 8 |
+| Densidad / calor específico del aire | $\rho_a,\ C_p$ | 1,11 kg/m³, 1013 J/kg K | FAO-56 (gas ideal) |
+| Resistencia estomática | $r_s$ | 100 s/m | FAO-56 (hoja bien regada) |
+| Resistencia aerodinámica | $r_{av} = 208/u$ | 52 s/m | FAO-56, recuadro 6 |
 
 ## Método numérico
 La EDP es parabólica y lineal dentro de cada capa, y la no linealidad está solo en la CB1 (términos $T_s^4$ y $e_s(T_s)$ ). Por eso se usó el método de diferencias finitas explícito FTCS, visto en el Módulo 4 del MOOC (Huerta Pérez, s. f.). La no linealidad de la superficie se resuelve con una iteración de punto fijo (Módulo 3, clase 4) (Huerta Pérez, s. f.).
@@ -128,15 +129,18 @@ La condición inicial uniforme no representa un día real. El tiempo caracterís
 * Temperaturas máximas y mínimas de la superficie ($T_s$) y de la cara interior ($T_L$).
  
  ## Independencia de grilla
-Se simuló el caso base con 3 grillas (siempre con $\mathrm{Fo}_c = 0.45$), comparando el último día:
 
 | $n_z$ | $\Delta z$ [mm] | $\Delta t$ [s] | $T_{s,max}$ [°C] | $T_{L,max}$ [°C] | $E_{int}$ [kJ/m²] | Cambio de $E_{int}$ |
 |---|---|---|---|---|---|---|
-| 51 | 5,00 | 17,25 | 23,8339 | 20,9087 | -172,356 | - |
-| 101 | 2,50 | 4,31 | 23,8348 | 20,9087 | -172,343 | 0,0073 % |
-| 201 | 1,25 | 1,08 | 23,8350 | 20,9087 | -172,351 | 0,0047 % |
+| 51 | 5,00 | 17,25 | 23,6761 | 23,3384 | -549,102 | - |
+| 101 | 2,50 | 4,31 | 23,6770 | 23,3385 | -549,052 | 0,0091 % |
+| 201 | 1,25 | 1,08 | 23,6773 | 23,3385 | -549,075 | 0,0041 % |
 
-Al refinar la grilla, las variables de interés cambian menos de 0,01 %. Se elige $n_z = 101$ como grilla de trabajo, porque los resultados ya no dependen de la grilla y cada simulación tarda solo unos segundos.
+Al refinar la grilla, los resultados cambian menos de 0,01 %, por lo que se trabaja con **$n_z = 101$**.
+
+<p align="center">
+  <img src="./Resultados/fig4_independencia_grilla.png" alt="Independencia de grilla" width="500"/>
+</p>
 
  
 ## Validación
@@ -144,7 +148,7 @@ Se usó un caso límite con solución analítica. Con $Q_{max} = 0$ (sin sol), t
 
 $$q = \frac{T_s - T_{int}}{R_{tot}}, \qquad R_{tot} = \frac{L_s}{k_s} + \frac{L_c}{k_c} + \frac{1}{h_{in}}$$
 
-Se simularon 20 días sin sol y el resultado se comparó con esta solución, usando la $T_s$ entregada por la simulación. El flujo teórico y el numérico coinciden ($-5{,}7946$ W/m²) y el error máximo en el perfil es del orden de $10^{-10}$ K. Esto confirma que la interfaz y las dos condiciones de borde están bien implementadas.
+Se simularon 20 días sin sol y el resultado se comparó con esta solución, usando la $T_s$ entregada por la simulación. Tras 20 días simulados, el flujo numérico coincide con el analítico (-10,2554 W/m²) y el error máximo en el perfil es del orden de $10^{-10}$ K. Esto confirma que la interfaz y las dos condiciones de borde están bien implementadas.
 
 
 ## Instrucciones ejecución código 
@@ -171,53 +175,58 @@ Todos los parámetros físicos están definidos al inicio del notebook. Los más
 
 
 ## Resultados
-## Resultados
-
-### Caso base (FVC = 0,5; $T_a$ = 22 °C)
-* La temperatura superficial oscila entre **16,75 °C** (al amanecer) y **23,83 °C**, unas 7 horas después del amanecer.
-* La cara interior de la losa se mantiene casi constante, entre **20,59 y 20,91 °C**. La oscilación de la superficie (~7 °C) llega al interior reducida a ~0,3 °C, y su máximo ocurre varias horas después, ya de noche. Esto muestra la inercia térmica del techo.
-* El flujo hacia el interior va entre **-3,25 y -0,73 W/m²**, y la energía diaria es **$E_{int}$ = -172,3 kJ/m²**. En este escenario el techo **saca** calor del edificio todo el día. La razón es que se usó la temperatura media del aire (22 °C) y la superficie se enfría con fuerza por evapotranspiración y radiación de onda larga, por lo que pasa la mayor parte del día bajo la temperatura interior.
+### Caso base (FVC = 0,5; $T_a$ = 22 °C; $T_{int}$ = 24 °C)
+* La temperatura superficial oscila entre 16,4 °C (al amanecer) y 23,7 °C (unas 7 h después del amanecer).
+* La cara interior de la losa se mantiene entre 23,0 y 23,3 °C. La oscilación superficial (~7,3 °C) llega al interior reducida a ~0,3 °C (un 4,5 %) y con un desfase de casi 10 h.
+* El flujo hacia el interior va entre -7,6 y -5,1 W/m², y la energía diaria es $E_{int}$ = -549 kJ/m². El techo saca calor del edificio todo el día, porque la temperatura media del aire (22 °C) es menor que la interior (24 °C) y la superficie se enfría por evapotranspiración y radiación de onda larga.
+* En el perfil se ve el quiebre en la interfaz: como $k_c/k_s \approx 5{,}6$, casi toda la caída de temperatura ocurre en el sustrato (~6,3 °C) y muy poca en el hormigón (~0,5 °C).
 
 <p align="center">
   <img src="./Resultados/fig1_temperaturas.png" alt="Temperaturas" width="420"/>
   <img src="./Resultados/fig3_flujo_interior.png" alt="Flujo interior" width="420"/>
 </p>
-
-En el perfil de temperatura se nota el cambio de pendiente en la interfaz. Como $k_c/k_s \approx 5{,}6$, el gradiente en el hormigón es unas 5,6 veces menor que en el sustrato, tal como exige la continuidad de flujo.
-
 <p align="center">
   <img src="./Resultados/fig2_perfil.png" alt="Perfil de temperatura" width="420"/>
 </p>
 
 ### Efecto de la cobertura vegetal
-Se repitió el caso base variando FVC entre 0 y 0,75:
+Se varió FVC entre 0 y 0,75 con la temperatura media de enero (22,0 °C) y con la máxima media de enero (30,4 °C), que representa un día caluroso:
 
-| FVC | $T_{s,max}$ [°C] | $E_{int}$ [kJ/m²/día] |
-|---|---|---|
-| 0,00 | 29,88 | 113,7 |
-| 0,25 | 26,98 | -24,6 |
-| 0,50 | 23,83 | -172,3 |
-| 0,75 | 20,41 | -330,6 |
+| $T_a$ [°C] | FVC | $T_{s,max}$ [°C] | $E_{int}$ [kJ/m²/día] |
+|---|---|---|---|
+| 22,0 | 0,00 | 29,90 | -255,9 |
+| 22,0 | 0,25 | 26,92 | -397,5 |
+| 22,0 | 0,50 | 23,68 | -549,1 |
+| 22,0 | 0,75 | 20,14 | -711,5 |
+| 30,4 | 0,00 | 33,02 | +187,3 |
+| 30,4 | 0,25 | 30,31 | +59,1 |
+| 30,4 | 0,50 | 27,37 | -77,5 |
+| 30,4 | 0,75 | 24,17 | -223,6 |
 
-Pasar de FVC = 0 a FVC = 0,5 baja la temperatura superficial máxima en unos 6 °C. Además, el techo pasa de entregarle calor al edificio (+113,7 kJ/m² al día) a sacarle calor (-172,3 kJ/m² al día). Cada aumento de 0,25 en la cobertura vegetal reduce la carga térmica diaria en unos 140 a 160 kJ/m².
+En el día caluroso, sin sombra vegetal el techo le entrega ~187 kJ/m² diarios al edificio. Con FVC = 0,5 la temperatura superficial máxima baja ~5,7 °C y el techo pasa a sacarle calor (-77,5 kJ/m²): una diferencia de ~265 kJ/m² al día, equivalente a ~7,4 kWh de calor diario para un techo de 100 m². El techo deja de transmitir calor en neto a partir de FVC ≈ 0,36 (LAI ≈ 0,45). Cada aumento de 0,25 en la cobertura reduce la carga diaria en 130 a 160 kJ/m².
 
 <p align="center">
   <img src="./Resultados/fig6_cobertura_vegetal.png" alt="Efecto de la cobertura vegetal" width="700"/>
 </p>
-## Limitaciones
 
-* $T_a$ se considera constante e igual a la temperatura media de enero, por lo que no se representa el ciclo diario de la temperatura del aire. En un día más caluroso, el flujo hacia el interior sería mayor que el obtenido en el caso base.
+## Limitaciones del modelo
+* $T_a$ es constante, así que no se representa el ciclo diario del aire. Los escenarios de 22,0 y 30,4 °C funcionan como referencia de un día medio y uno caluroso.
+* Se supone cielo despejado; con nubosidad cambiaría la radiación de onda larga.
+* FVC solo controla la sombra: la evapotranspiración no depende de FVC, por lo que FVC = 0 no equivale a un techo sin vegetación.
+* La humedad y las propiedades del sustrato son constantes, aunque en realidad dependen del contenido de agua.
+* Los parámetros de evapotranspiración ($r_s$, $e_a$) son los más inciertos y los que más influyen en la temperatura superficial.
 
 ## Referencias bibliográficas
-1. Aguareles, M., Calvo-Schwarzwalder, M., Font, F., & Myers, T. G. (2023). A mathematical model for the energy stored in green roofs. *Applied Mathematical Modelling*, 115, 513-540.
-2. Cook, L. M., & Larsen, T. A. (2020). Towards a performance-based approach for multifunctional green roofs: An interdisciplinary review. *Building and Environment*, 188, 107489.
-3. Djedjig, R., Ouldboukhitine, S. E., Belarbi, R., & Bozonnet, E. (2012). Development and validation of a coupled heat and mass transfer model for green roofs. *International Communications in Heat and Mass Transfer*, 39, 752-761.
-4. Huang, J., Kong, F., Yin, H., Middel, A., Liu, H., & Meadows, M. E. (2023). Green roof effects on urban building surface processes and energy budgets. *Energy Conversion and Management*, 287, 117100.
-5. INE. (2018). Síntesis de resultados Censo 2017.
-6. MINVU. (2020). Lanzamiento NCh 3626:2020 Techos Verdes - Terminología, clasificación y requisitos.
-7. MINVU. (2025). Plan de Adaptación al Cambio Climático para Ciudades (actualización).
-8. Montaner-Fernández, D., et al. (2020). [completar referencia según el informe]
-9. Sarricolea, P., et al. (2022). [completar referencia según el informe]
-10. Tian, Y., Bai, X., Qi, B., & Sun, L. (2017). Study on heat fluxes of green roofs based on an improved heat and mass transfer model. *Energy and Buildings*, 152, 175-184.
-11. Dirección Meteorológica de Chile. Normales climatológicas 1991-2020, estación Quinta Normal.
-12. Huerta Pérez, F. (s. f.). Transferencia de momentum, calor y masa computacional [Curso en línea]. Coursera. https://www.coursera.org/learn/transferencia-de-momentum-calor-y-masa-computacional
+1. Aguareles, M., Calvo-Schwarzwalder, M., Font, F., & Myers, T. G. (2023). A mathematical model for the energy stored in green roofs. *Applied Mathematical Modelling*, 115, 513-540. https://doi.org/10.1016/j.apm.2022.10.042
+2. Allen, R. G., Pereira, L. S., Raes, D., & Smith, M. (1998). *Crop evapotranspiration: Guidelines for computing crop water requirements* (FAO Irrigation and Drainage Paper 56). FAO.
+3. Climate-Data.org. (s.f.). Clima Santiago (Chile). https://es.climate-data.org/location/938/
+4. Cook, L. M., & Larsen, T. A. (2020). Towards a performance-based approach for multifunctional green roofs: An interdisciplinary review. *Building and Environment*, 188, 107489.
+5. Dirección Meteorológica de Chile. Normales climatológicas 1991-2020, estación Quinta Normal.
+6. INE. (2018). Síntesis de resultados Censo 2017.
+7. Instituto Nacional de Normalización. (2014). *NCh853:2014. Componentes y elementos para la edificación — Resistencia térmica y transmitancia térmica — Método de cálculo*. INN.
+8. MINVU. (2020). Lanzamiento NCh 3626:2020 Techos Verdes - Terminología, clasificación y requisitos.
+9. Montaner-Fernández, D., et al. (2020). [completar referencia según el informe]
+10. Sarricolea, P., et al. (2022). [completar referencia según el informe]
+11. Universidad de Chile. (2024). *Informe ejecutivo: Evaluación de confort térmico, Facultad de Filosofía y Humanidades* (rangos basados en ORD. B33 N° 4449 del Ministerio de Salud).
+12. Watmuff, J. H., Charters, W. W. S., & Proctor, D. (1977). Solar and wind induced external coefficients for solar collectors. *Revue Internationale d'Héliotechnique*, 2, 56.
+13. Huerta, F. MOOC Transferencia de Calor y Masa Computacional, Módulos 3 y 4. Pontificia Universidad Católica de Chile.
