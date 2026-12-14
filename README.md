@@ -17,7 +17,7 @@
 ## Descripción general
 Según el Censo 2017, el 87,8 % de la población chilena vive en zonas urbanas, y en la Región Metropolitana la cifra llega al 96,3 % (INE, 2018). Al reemplazar áreas verdes por hormigón y asfalto se intensifica la isla de calor urbana. En Santiago se han medido diferencias nocturnas de hasta 9 °C entre zonas urbanas y rurales (Montaner-Fernández et al., 2020), y su intensidad se relaciona con la cantidad de vegetación y con el nivel socioeconómico de cada sector (Sarricolea et al., 2022). Esto empeora el confort térmico y aumenta la demanda de refrigeración en los edificios.
 
-Los techos verdes son una alternativa reconocida por el MINVU y normada en la NCh 3626:2020. Además, aparecen en los planes sectoriales de mitigación y adaptación al cambio climático para ciudades (MINVU, 2020; MINVU, 2025). Ahora bien, su aporte térmico no depende solo de la aislación del sustrato. Depende de cómo interactúan la radiación solar, la radiación de onda larga, la convección, la evapotranspiración y la conducción a través de las capas del techo.
+Los techos verdes son una alternativa reconocida por el MINVU y normada en la NCh 3626. Además, aparecen en los planes sectoriales de mitigación y adaptación al cambio climático para ciudades (MINVU, 2020; MINVU, 2025). Ahora bien, su aporte térmico no depende solo de la aislación del sustrato. Depende de cómo interactúan la radiación solar, la radiación de onda larga, la convección, la evapotranspiración y la conducción a través de las capas del techo.
 
 El objetivo de este proyecto es construir un modelo 1-D transiente de transferencia de calor a través de un techo verde extensivo (15 cm de sustrato sobre una losa de hormigón de 10 cm), con condiciones climáticas representativas del verano en Santiago. El modelo entrega la evolución temporal de la temperatura superficial, los perfiles de temperatura en el espesor del techo y el flujo de calor que llega al interior del edificio. Con esto se puede cuantificar cómo la cobertura vegetal reduce la carga térmica transmitida.
 
@@ -55,8 +55,8 @@ $$-k_s \frac{\partial T}{\partial z}\Big|_{z=0} = q_G = (1-FVC)(1-A_s)\,Q_{sol}(
 
 con:
 * Radiación solar periódica, con $t = 0$ al amanecer (Aguareles et al., 2023): $Q_{sol} = Q_{max}\sin(\pi t_d/t_f)$ si $0 \le t_d \le t_f$ y $Q_{sol} = 0$ de noche, donde $t_d = t \bmod 24$ h.
-* Emisividad atmosférica de cielo despejado (FAO-56, ec. 39): $\varepsilon_{atm} = 1 - (0.34 - 0.14\sqrt{e_a})$, con $e_a$ en kPa. La superficie absorbe una fracción $\varepsilon_s$ de esa radiación (ley de Kirchhoff).
-* Presión de vapor de saturación, ecuación de Tetens (FAO-56, ec. 11): $e_s(T) = 0.61078\,\exp\left(\frac{17.27\,T_c}{T_c + 237.3}\right)$ kPa, con $T_c$ en °C.
+* Emisividad atmosférica de cielo despejado (FAO-56, ec. 39): $\varepsilon_{atm} = 1 - (0.34 - 0.14\sqrt{e_a})$, con $e_a$ en kPa. La superficie absorbe una fracción $\varepsilon_s$ de esa radiación.
+* Presión de vapor de saturación (FAO-56, ec. 11): $e_s(T) = 0.61078\,\exp\left(\frac{17.27\,T_c}{T_c + 237.3}\right)$ kPa, con $T_c$ en °C.
 * Presión de vapor del aire (FAO-56, ec. 19): $e_a = HR \cdot e_s(T_a)$.
 
 **Condición de interfaz ($z = L_s$):** continuidad de temperatura y de flujo de calor
@@ -78,15 +78,15 @@ $$-k_c \frac{\partial T}{\partial z}\Big|_{z=L} = h_{in}(T_L - T_{int}) = q_{int
 | Temperatura del aire | $T_a$ | 22,0 °C | DMC, Quinta Normal, media de enero 1991-2020 |
 | Humedad relativa | $HR$ | 52 % → $e_a$ = 1,37 kPa | climate-data.org, enero 1991-2021; FAO-56 |
 | Temperatura interior | $T_{int}$ | 24 °C | Rango de confort de verano 23-26 °C (MINSAL, citado en U. de Chile, 2024) |
-| Velocidad del viento | $u$ | 4 m/s | Valor convencional de NCh853:2014 (anexo A) |
+| Velocidad del viento | $u$ | 4 m/s | Valor convencional de NCh853 |
 | Coef. convectivo exterior | $h_c = 2.8 + 3.0\,u$ | 14,8 W/m² K | Watmuff et al. (1977) |
-| Coef. superficial interior | $h_{in} = 1/R_{si}$ | 7,7 W/m² K | NCh853:2014, tabla 1 ($R_{si}$ = 0,13 m² K/W) |
-| Emisividad del sustrato | $\varepsilon_s$ | 0,90 | NCh853:2014 (superficies no metálicas) |
+| Coef. superficial interior | $h_{in} = 1/R_{si}$ | 7,7 W/m² K | NCh853:2014 ($R_{si}$ = 0,13 m² K/W) |
+| Emisividad del sustrato | $\varepsilon_s$ | 0,90 | NCh853 (superficies no metálicas) |
 | Presión atmosférica (527 m) | $P$ | 95,2 kPa | FAO-56, ec. 7 |
 | Constante psicrométrica | $\gamma = 0.665\times10^{-3}P$ | 0,0633 kPa/K | FAO-56, ec. 8 |
-| Densidad / calor específico del aire | $\rho_a,\ C_p$ | 1,11 kg/m³, 1013 J/kg K | FAO-56 (gas ideal) |
-| Resistencia estomática | $r_s$ | 100 s/m | FAO-56 (hoja bien regada) |
-| Resistencia aerodinámica | $r_{av} = 208/u$ | 52 s/m | FAO-56, recuadro 6 |
+| Densidad / calor específico del aire | $\rho_a,\ C_p$ | 1,11 kg/m³, 1013 J/kg K | FAO-56 |
+| Resistencia estomática | $r_s$ | 100 s/m | FAO-56 |
+| Resistencia aerodinámica | $r_{av} = 208/u$ | 52 s/m | FAO-56 |
 
 ## Método numérico
 La EDP es parabólica y lineal dentro de cada capa, y la no linealidad está solo en la CB1 (términos $T_s^4$ y $e_s(T_s)$ ). Por eso se usó el método de diferencias finitas explícito FTCS, visto en el Módulo 4 del MOOC (Huerta Pérez, s. f.). La no linealidad de la superficie se resuelve con una iteración de punto fijo (Módulo 3, clase 4) (Huerta Pérez, s. f.).
@@ -118,10 +118,10 @@ Como $T_0$ aparece a ambos lados, se itera $T_0^{(k+1)} = \frac{4T_1 - T_2}{3} +
  
 $$T_L = \frac{c_{borde}\,(4T_{N-2} - T_{N-3}) + h_{in}T_{int}}{3c_{borde} + h_{in}}, \qquad c_{borde} = \frac{k_c}{2\Delta z}$$
  
-En cada paso de tiempo se actualizan primero los nodos interiores, luego la interfaz y finalmente las dos condiciones de borde, con las temperaturas nuevas de los nodos vecinos (igual que en los ejemplos del curso).
+En cada paso de tiempo se actualizan primero los nodos interiores, luego la interfaz y finalmente las dos condiciones de borde, con las temperaturas nuevas de los nodos vecinos.
  
 ### Régimen periódico
-La condición inicial uniforme no representa un día real. El tiempo característico de difusión del sustrato es $L_s^2/\alpha_s \approx 37$ h, así que un solo día de simulación queda dominado por la condición inicial. Por eso se simulan **5 días** y se analiza solo el último, cuando cada día ya se repite igual al anterior.
+La condición inicial uniforme no representa un día real. El tiempo característico de difusión del sustrato es $L_s^2/\alpha_s \approx 37$ h, así que un solo día de simulación queda dominado por la condición inicial. Por eso se simulan 5 días y se analiza solo el último, cuando cada día ya se repite igual al anterior.
 
 ### Cantidades de interés ingenieril
 * Flujo de calor hacia el interior del edificio: $q_{int}(t) = h_{in}(T_L - T_{int})$ [W/m²]. Si es positivo, el techo le entrega calor al edificio; si es negativo, el edificio pierde calor por el techo.
@@ -136,7 +136,7 @@ La condición inicial uniforme no representa un día real. El tiempo caracterís
 | 101 | 2,50 | 4,31 | 23,6770 | 23,3385 | -549,052 | 0,0091 % |
 | 201 | 1,25 | 1,08 | 23,6773 | 23,3385 | -549,075 | 0,0041 % |
 
-Al refinar la grilla, los resultados cambian menos de 0,01 %, por lo que se trabaja con **$n_z = 101$**.
+Al refinar la grilla, los resultados cambian menos de 0,01 %, por lo que se trabaja con $n_z = 101$.
 
 <p align="center">
   <img src="./Resultados/fig4_independencia_grilla.png" alt="Independencia de grilla" width="500"/>
@@ -163,14 +163,14 @@ Si no cuenta con estas librerías instaladas, debe utilizar el comando ***pip in
 
 ### Ejecución
 
-En primer lugar, se debe crear una copia exacta de este repositorio en su computador. Para esto existen varias opciones, donde la más rápida corresponde a la descarga del archivo ***.zip***. Para esto, se debe hacer click en el botón verde **Code** en la parte superior de la página y seleccionar la opción **Download ZIP**. Posteriormente, se debe descomprimir el archivo descargado, y abrir la nueva carpeta descomprimida en el editor de código utilizado (p. ej. VS Code). De esta manera, al seleccionar el archivo dentro de la carpeta **Código principal** con la extensión ***.ipynb***, se puede ejecutar el código.
+En primer lugar, se debe crear una copia exacta de este repositorio en su computador. Para esto existen varias opciones como la descarga del archivo ***.zip***. Para esto, se debe hacer click en el botón verde **Code** en la parte superior de la página y seleccionar la opción **Download ZIP**. Luego, se debe descomprimir el archivo descargado, y abrir la nueva carpeta descomprimida en el editor de código utilizado. De esta manera, al seleccionar el archivo dentro de la carpeta **Código principal** con la extensión ***.ipynb***, se puede ejecutar el código.
 
 ### Parámetros modificables
 Todos los parámetros físicos están definidos al inicio del notebook. Los más relevantes para explorar el sistema son:
 * **`FVC`:** fracción de cobertura vegetal (entre 0 y 1).
 * **`T_a`:** temperatura del aire exterior [K].
 * **`Q_max`, `t_f`:** irradiancia máxima [W/m²] y horas de luz [s].
-* **`L_s`, `L_c`:** espesores de sustrato y hormigón [m]. Si los cambia, verifique que $L_s/\Delta z$ siga siendo un número entero.
+* **`L_s`, `L_c`:** espesores de sustrato y hormigón [m]. En numero entero.
 ** **`n_dias`:** días simulados. El número de nodos se elige al llamar a la función, por ejemplo `simular(101, n_dias)`.
 
 
@@ -203,7 +203,7 @@ Se varió FVC entre 0 y 0,75 con la temperatura media de enero (22,0 °C) y con 
 | 30,4 | 0,50 | 27,37 | -77,5 |
 | 30,4 | 0,75 | 24,17 | -223,6 |
 
-En el día caluroso, sin sombra vegetal el techo le entrega ~187 kJ/m² diarios al edificio. Con FVC = 0,5 la temperatura superficial máxima baja ~5,7 °C y el techo pasa a sacarle calor (-77,5 kJ/m²): una diferencia de ~265 kJ/m² al día, equivalente a ~7,4 kWh de calor diario para un techo de 100 m². El techo deja de transmitir calor en neto a partir de FVC ≈ 0,36 (LAI ≈ 0,45). Cada aumento de 0,25 en la cobertura reduce la carga diaria en 130 a 160 kJ/m².
+En el día caluroso, sin sombra vegetal el techo le entrega ~187 kJ/m² diarios al edificio. Con FVC = 0,5 la temperatura superficial máxima baja ~5,7 °C y el techo pasa a sacarle calor (-77,5 kJ/m²): una diferencia de ~265 kJ/m² al día, equivalente a ~7,4 kWh de calor diario para un techo de 100 m². El techo deja de transmitir calor en neto a partir de FVC ≈ 0,36. Cada aumento de 0,25 en la cobertura reduce la carga diaria en 130 a 160 kJ/m².
 
 <p align="center">
   <img src="./Resultados/fig6_cobertura_vegetal.png" alt="Efecto de la cobertura vegetal" width="700"/>
@@ -214,7 +214,7 @@ En el día caluroso, sin sombra vegetal el techo le entrega ~187 kJ/m² diarios 
 * Se supone cielo despejado; con nubosidad cambiaría la radiación de onda larga.
 * FVC solo controla la sombra: la evapotranspiración no depende de FVC, por lo que FVC = 0 no equivale a un techo sin vegetación.
 * La humedad y las propiedades del sustrato son constantes, aunque en realidad dependen del contenido de agua.
-* Los parámetros de evapotranspiración ($r_s$, $e_a$) son los más inciertos y los que más influyen en la temperatura superficial.
+* Los parámetros de evapotranspiración ($r_s$, $e_a$) dependen de varias cosas, por lo que pueden no ser tan representativos y son los que más influyen en la temperatura superficial.
 
 ## Referencias bibliográficas
 1. Aguareles, M., Calvo-Schwarzwalder, M., Font, F., & Myers, T. G. (2023). A mathematical model for the energy stored in green roofs. *Applied Mathematical Modelling*, 115, 513-540. https://doi.org/10.1016/j.apm.2022.10.042
@@ -225,8 +225,8 @@ En el día caluroso, sin sombra vegetal el techo le entrega ~187 kJ/m² diarios 
 6. INE. (2018). Síntesis de resultados Censo 2017.
 7. Instituto Nacional de Normalización. (2014). *NCh853:2014. Componentes y elementos para la edificación — Resistencia térmica y transmitancia térmica — Método de cálculo*. INN.
 8. MINVU. (2020). Lanzamiento NCh 3626:2020 Techos Verdes - Terminología, clasificación y requisitos.
-9. Montaner-Fernández, D., et al. (2020). [completar referencia según el informe]
-10. Sarricolea, P., et al. (2022). [completar referencia según el informe]
+9. Montaner-Fernández, D., Morales-Salinas, L., Rodriguez, J. S., Cárdenas-Jirón, L., Huete, A., Fuentes-Jaque, G., Pérez-Martínez, W. y Cabezas, J. (2020). Spatio-Temporal Variation of the Urban Heat Island in Santiago, Chile during Summers 2005--2017. _Remote Sensing_, 12(20), Artículo 3345. https://doi.org/10.3390/rs12203345
+10. Sarricolea, P., Smith, P., Romero-Aravena, H., Serrano-Notivoli, R., Fuentealba, M. y Meseguer-Ruiz, O. (2022). Socioeconomic inequalities and the surface heat island distribution in Santiago, Chile. _Science of the Total Environment_, 832, Artículo 155152. https://doi.org/10.1016/j.scitotenv.2022.155152
 11. Universidad de Chile. (2024). *Informe ejecutivo: Evaluación de confort térmico, Facultad de Filosofía y Humanidades* (rangos basados en ORD. B33 N° 4449 del Ministerio de Salud).
 12. Watmuff, J. H., Charters, W. W. S., & Proctor, D. (1977). Solar and wind induced external coefficients for solar collectors. *Revue Internationale d'Héliotechnique*, 2, 56.
 13. Huerta, F. MOOC Transferencia de Calor y Masa Computacional, Módulos 3 y 4. Pontificia Universidad Católica de Chile.
