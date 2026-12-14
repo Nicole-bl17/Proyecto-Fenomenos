@@ -121,7 +121,7 @@ $$T_L = \frac{c_{borde}\,(4T_{N-2} - T_{N-3}) + h_{in}T_{int}}{3c_{borde} + h_{i
 En cada paso de tiempo se actualizan primero los nodos interiores, luego la interfaz y finalmente las dos condiciones de borde, con las temperaturas nuevas de los nodos vecinos.
  
 ### Régimen periódico
-La condición inicial uniforme no representa un día real. El tiempo característico de difusión del sustrato es $L_s^2/\alpha_s \approx 37$ h, así que un solo día de simulación queda dominado por la condición inicial. Por eso se simulan **5 días** y se analiza solo el último, cuando cada día ya se repite igual al anterior.
+La condición inicial uniforme no representa un día real. El tiempo característico de difusión del sustrato es $L_s^2/\alpha_s \approx 37$ h, así que un solo día de simulación queda dominado por la condición inicial. Por eso se simulan 5 días y se analiza solo el último, cuando cada día ya se repite igual al anterior.
 
 ### Cantidades de interés ingenieril
 * Flujo de calor hacia el interior del edificio: $q_{int}(t) = h_{in}(T_L - T_{int})$ [W/m²]. Si es positivo, el techo le entrega calor al edificio; si es negativo, el edificio pierde calor por el techo.
@@ -136,7 +136,7 @@ La condición inicial uniforme no representa un día real. El tiempo caracterís
 | 101 | 2,50 | 4,31 | 23,6770 | 23,3385 | -549,052 | 0,0091 % |
 | 201 | 1,25 | 1,08 | 23,6773 | 23,3385 | -549,075 | 0,0041 % |
 
-Al refinar la grilla, los resultados cambian menos de 0,01 %, por lo que se trabaja con **$n_z = 101$**.
+Al refinar la grilla, los resultados cambian menos de 0,01 %, por lo que se trabaja con $n_z = 101$.
 
 <p align="center">
   <img src="./Resultados/fig4_independencia_grilla.png" alt="Independencia de grilla" width="500"/>
